@@ -8,7 +8,7 @@
 | framer-motion | 15.x | MIT | Motion and transitions |
 | @fontsource/cinzel | 5.x | SIL Open Font License 1.1 | Display font for titles |
 | @fontsource/share-tech-mono | 5.x | SIL Open Font License 1.1 | Monospace HUD text |
-| @mediapipe/tasks-vision | 1.5.0 | Apache License 2.0 | Hand tracking for the gesture menu. Its WebAssembly runtime and hand model are loaded at run time from Google's CDNs by default (see `.env.example`). |
+| @mediapipe/tasks-vision | 1.5.0 | Apache License 2.0 | Hand tracking for the gesture menu. Its WebAssembly runtime and hand model are loaded at run time from jsDelivr and Google's storage by default. The addresses can be changed with `VITE_MEDIAPIPE_WASM_URL` and `VITE_HAND_MODEL_URL` (see `src/config.ts`). |
 
 ## Build and test tools
 

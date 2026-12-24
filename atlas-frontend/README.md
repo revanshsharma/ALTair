@@ -64,11 +64,11 @@ Keys 1 to 8 jump to a module from the hub. Escape goes back to the hub. Arrow ke
 
 ## Testing status
 
-Checked automatically: type check, lint, unit and component tests, both builds.
+Checked automatically: type check, lint, 42 unit and component tests (Vitest, jsdom), production build and single-file build.
 
-Checked in a desktop browser against a local Atlas Core: lock screen, connect, hub, every module screen, saving a memory. Checked at phone (390 px) and tablet (768 px) widths for layout.
+Checked by hand: the menu, chat and gesture screens in demo mode, in a headless desktop browser. Not checked: a live Atlas Core server, phone and tablet widths.
 
-Not tested yet: the camera and microphone in a real browser, MediaPipe hand tracking in a real browser, and a live language model (the test server had no model running, so chat returned a "provider not running" message).
+Not tested yet: the camera and microphone in a real browser, MediaPipe hand tracking in a real browser, and a live language model. Treat those parts as unproven until someone runs them on a real machine.
 
 ## Layout
 
