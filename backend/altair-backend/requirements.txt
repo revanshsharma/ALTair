@@ -1,0 +1,71 @@
+# ============================================================
+# A.L.T.A.I.R — Requirements
+# Python 3.12+
+# Install: pip install -r requirements.txt
+# ============================================================
+
+# --- Web Framework ---
+fastapi>=0.115.0
+uvicorn[standard]>=0.32.0
+python-multipart>=0.0.12
+
+# --- Settings ---
+pydantic>=2.9.0
+pydantic-settings>=2.6.0
+
+# --- HTTP Client ---
+httpx>=0.28.0
+
+# --- Database ---
+# (SQLite is part of Python stdlib — no extra package needed)
+
+# --- System Monitoring ---
+psutil>=6.1.0
+
+# --- Computer Vision & Gesture ---
+opencv-python==4.11.0.86
+# The hand-control code uses the legacy mp.solutions.hands API.
+mediapipe==0.10.21
+
+# --- Voice & Speech ---
+SpeechRecognition>=3.11.0
+pyttsx3>=2.90
+pyaudio>=0.2.14
+
+# --- Cursor / Automation ---
+pyautogui>=0.9.54
+
+# --- Clipboard ---
+pyperclip>=1.9.0
+
+# --- Web Scraping (OSINT) ---
+beautifulsoup4>=4.12.0
+
+# --- Security (dependency lockdown) ---
+# No external auth libs — localhost-only architecture
+
+# --- Async helpers ---
+asyncio>=3.4.3  # stdlib on Python 3.12, listed for clarity
+
+# --- Optional: Wake-word detection ---
+# pvporcupine>=3.0.0      # Picovoice — uncomment for production wake-word
+# vosk>=0.3.45             # Offline STT — uncomment if preferred over Google
+
+# --- Optional: Semantic memory ---
+# sentence-transformers>=3.0.0  # Local embeddings
+# numpy>=1.26.0                 # Required by sentence-transformers
+
+# --- Optional: Scheduling ---
+# apscheduler>=3.10.0      # Full-featured scheduler, alternative to SimpleScheduler
+
+# --- Optional: GPU telemetry ---
+# gputil>=1.4.0            # NVIDIA GPU monitoring
+# pynvml>=11.5.0           # NVIDIA Management Library
+
+# --- Optional: Volume control (Windows) ---
+# pycaw>=20240210          # Windows audio control
+
+# --- Dev / Testing ---
+pytest>=8.3.0
+pytest-asyncio>=0.24.0
+httpx>=0.28.0  # Used for test client

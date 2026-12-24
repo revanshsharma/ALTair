@@ -1,0 +1,9 @@
+atlas_env/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.env
+.env.*
+!.env.example
+backend/altair-backend/data/logs/altair.log
+backend/altair-backend/data/memory/altair.db
