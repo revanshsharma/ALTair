@@ -3,7 +3,7 @@
   "private": true,
   "version": "0.1.0",
   "type": "module",
-  "description": "Doom-protocol styled web frontend for Atlas Core (React + Vite + TypeScript + Tailwind)",
+  "description": "Revansh-protocol styled web frontend for Atlas Core (React + Vite + TypeScript + Tailwind)",
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",

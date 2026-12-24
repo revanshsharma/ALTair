@@ -14,7 +14,7 @@ interface Entry extends OutputLine {
 }
 
 const WELCOME: OutputLine[] = [
-  { kind: 'info', text: 'ATLAS command console. Type help to list commands.' },
+  { kind: 'info', text: 'REVANSH PROTOCOL command console. Type help to list commands.' },
 ]
 
 // Types a line out one step at a time. Reduced motion shows the whole line at once.

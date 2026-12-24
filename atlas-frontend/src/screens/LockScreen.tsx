@@ -103,9 +103,9 @@ export function LockScreen({ onEnter }: { onEnter: (api: AtlasApi, demoReason: s
           <h1 className="display glow-text text-3xl text-brass md:text-4xl">ATLAS</h1>
           <p className="display mt-1 text-lg text-hud">
             {reduce || !prefs.effects ? (
-              'DOOM PROTOCOL'
+              'REVANSH PROTOCOL'
             ) : (
-              <DecryptedText text="DOOM PROTOCOL" animateOn="view" speed={45} maxIterations={14} sequential className="text-hud" encryptedClassName="text-hud/60" />
+              <DecryptedText text="REVANSH PROTOCOL" animateOn="view" speed={45} maxIterations={14} sequential className="text-hud" encryptedClassName="text-hud/60" />
             )}
           </p>
         </div>

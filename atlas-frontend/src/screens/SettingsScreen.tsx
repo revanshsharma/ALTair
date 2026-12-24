@@ -151,7 +151,7 @@ export function SettingsScreen({ onBack }: { onBack: () => void }) {
             <legend className="mb-1 text-brass">Theme</legend>
             <label className="flex items-center gap-2">
               <input type="radio" name="theme" checked={prefs.theme === 'doom'} onChange={() => setPrefs({ theme: 'doom' })} />
-              Doom protocol (green and brass HUD)
+              Revansh Protocol (green and brass HUD)
             </label>
             <label className="flex items-center gap-2">
               <input type="radio" name="theme" checked={prefs.theme === 'plain'} onChange={() => setPrefs({ theme: 'plain' })} />

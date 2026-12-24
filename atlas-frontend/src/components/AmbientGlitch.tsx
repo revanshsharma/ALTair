@@ -1,6 +1,6 @@
 import LetterGlitch from './reactbits/LetterGlitch'
 
-// Ambient background: a slow field of code glyphs in the Doom palette. Pauses on a hidden
+// Ambient background: a slow field of code glyphs in the Revansh palette. Pauses on a hidden
 // tab and is off when reduced motion or low effects is on (see AmbientBackdrop).
 export function AmbientGlitch() {
   return (

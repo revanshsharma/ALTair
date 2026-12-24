@@ -51,7 +51,7 @@ If you later copy another React Bits component into this project:
 
 The favicon in `index.html` is a hand-drawn inline SVG, not a third-party icon.
 
-## Doom console upgrade (v2)
+## Revansh console upgrade (v2)
 
 Everything added in this upgrade is own code written for this project: the command console and its parser (`src/lib/console.ts`, `src/lib/consoleCommands.ts`), the matrix rain canvas (`src/components/MatrixRain.tsx`), the cursor reticle, the boot sequence, the typewriter, the telemetry ticker, the shortcuts overlay, and the activity counters (`src/lib/activity.ts`). The interface sound cues in `src/lib/sound.ts` were already in the project and are unchanged in this upgrade. The scanline, flicker and glitch effects are plain CSS in `src/index.css`.
 
@@ -60,3 +60,7 @@ No React Bits code, no React Bits Pro code and no code copied from other project
 ## Visual effects upgrade (v3)
 
 Added in this upgrade: the React Bits components listed above, the motion and gsap packages listed in the runtime table, and these own files: `src/lib/fx.ts` (background choice, WebGL check, microphone level maths, landmark mapping), `src/lib/useMicLevel.ts` (microphone level for the voice orb, analysis only, nothing recorded), `src/components/AmbientBackdrop.tsx`, `src/components/AmbientGlitch.tsx` and `src/components/EffectBoundary.tsx`. The own `DecryptText` and `Typewriter` components were removed because the React Bits components replace them. The Cinzel and Share Tech Mono fonts are unchanged.
+
+## Hub and cursor
+
+The command centre hub and the custom cursor are our own code. They add no new third-party dependencies.

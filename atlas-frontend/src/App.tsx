@@ -6,7 +6,7 @@ import { BootSequence, bootAlreadySeen } from './components/BootSequence'
 import ClickSpark from './components/reactbits/ClickSpark'
 import { ParticleField } from './components/ParticleField'
 import { MatrixRain } from './components/MatrixRain'
-import { Reticle } from './components/Reticle'
+import { CustomCursor } from './components/CustomCursor'
 import { ShortcutsOverlay } from './components/ShortcutsOverlay'
 import { ConsolePanel } from './components/Console'
 import { StatusBar } from './components/StatusBar'
@@ -21,6 +21,7 @@ import { AgentsScreen } from './screens/AgentsScreen'
 import { ToolsScreen } from './screens/ToolsScreen'
 import { SettingsScreen } from './screens/SettingsScreen'
 import { MODULES, moduleById, type ModuleId } from './lib/modules'
+import { handleLaunchKey } from './lib/hubKeys'
 import { loadPrefs, savePrefs, type Prefs } from './lib/prefs'
 import { forgetToken } from './lib/session'
 import { playCue } from './lib/sound'
@@ -109,9 +110,12 @@ export default function App() {
         setHelpOpen((open) => !open)
         return
       }
-      if (!module && /^[1-9]$/.test(event.key)) {
-        const target = MODULES[Number(event.key) - 1]
-        if (target) navigate(target.id)
+      if (!module) {
+        // preventDefault inside handleLaunchKey stops the digit being typed into the console input it opens.
+        handleLaunchKey(event, MODULES.length, (index) => {
+          const target = MODULES[index]
+          if (target) navigate(target.id)
+        })
       }
     }
     window.addEventListener('keydown', onKey)
@@ -177,7 +181,7 @@ export default function App() {
         {prefs.effects ? <ParticleField /> : null}
         <MatrixRain active={prefs.effects && prefs.rain} />
         <AmbientBackdrop effects={prefs.effects} lowEffects={prefs.lowEffects} />
-        <Reticle active={prefs.effects} />
+        <CustomCursor effects={prefs.effects} lowEffects={prefs.lowEffects} />
         <ClickSpark
           className="z-10"
           disabled={!(sparkOk && prefs.effects && !prefs.lowEffects)}

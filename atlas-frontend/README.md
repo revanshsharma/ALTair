@@ -1,6 +1,6 @@
-# ATLAS frontend (Doom Protocol theme)
+# ATLAS frontend (Revansh Protocol theme)
 
-A browser front end for Atlas Core. It has a lock screen, a module hub and eight modules: Chat, Voice, Vision, Gesture, Memory, Agents, Tools and Settings. The look is a green and brass HUD in the style of a Doom-era console.
+A browser front end for Atlas Core. It has a lock screen, a module hub and eight modules: Chat, Voice, Vision, Gesture, Memory, Agents, Tools and Settings. The look is a green and brass HUD in the style of a Revansh-era console.
 
 Built with React 19, Vite, TypeScript, Tailwind CSS and framer-motion. Hand gestures use MediaPipe in the browser.
 
@@ -79,3 +79,9 @@ Not tested yet: the camera and microphone in a real browser, MediaPipe hand trac
 - `tests/`: Vitest tests.
 
 See `THIRD_PARTY.md` for dependencies and licences.
+
+## Command centre hub and cursor
+
+- The start screen is the REVANSH PROTOCOL command centre: a ring of nine modules around a live reactor core, with system and activity panels. Arrow keys or Tab move the selection, Enter or 1 to 9 opens a module, and Home and End jump to the ends.
+- The pointer is drawn by our own small reticle (src/components/CustomCursor.tsx). It locks on to buttons and links, changes shape over text fields, and only runs with a desktop mouse or trackpad. It turns off with reduced motion or low effects.
+- Gesture control is still a separate screen and is not part of the new hub yet.

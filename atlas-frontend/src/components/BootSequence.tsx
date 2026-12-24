@@ -3,7 +3,7 @@ import { EffectBoundary } from './EffectBoundary'
 import FaultyTerminal from './reactbits/FaultyTerminal'
 
 // Boot sequence shown once per tab after the member signs in. Typed log lines, then the
-// DOOM PROTOCOL access-granted card. Any key, click or the Skip button ends it at once.
+// REVANSH PROTOCOL access-granted card. Any key, click or the Skip button ends it at once.
 const LINES = [
   'Mounting command console',
   'Linking module registry 1-9',
@@ -101,7 +101,7 @@ export function BootSequence({ onDone, ambient = false }: { onDone: () => void; 
         ))}
         {granted ? (
           <div className="mt-6 border border-brass/70 p-4 text-center">
-            <p className="display glow-text text-2xl text-brass sm:text-3xl">DOOM PROTOCOL</p>
+            <p className="display glow-text text-2xl text-brass sm:text-3xl">REVANSH PROTOCOL</p>
             <p className="mt-2 tracking-[0.3em] text-hud blink">ACCESS GRANTED</p>
           </div>
         ) : null}
