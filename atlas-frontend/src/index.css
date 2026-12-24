@@ -235,3 +235,101 @@
     display: none;
   }
 }
+
+/* Accent colours, chosen with the command console or Settings. */
+html[data-accent="brass"] {
+  --color-hud: #d4b25e;
+  --color-verdigris: #8a7239;
+  --color-oxide: #4d3f1c;
+}
+html[data-accent="crimson"] {
+  --color-hud: #ff8a7a;
+  --color-verdigris: #a8362c;
+  --color-oxide: #4a1a16;
+}
+
+/* Scanlines over the whole page. Off with the CRT toggle or when effects are off. */
+html[data-crt="on"] body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  pointer-events: none;
+  background: repeating-linear-gradient(to bottom, transparent 0, transparent 2px, rgba(0, 0, 0, 0.22) 3px);
+}
+html[data-flicker="on"] body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 91;
+  pointer-events: none;
+  background: rgba(124, 255, 178, 0.025);
+  animation: crt-flicker 0.14s steps(2) infinite;
+}
+@keyframes crt-flicker {
+  0% { opacity: 1; }
+  50% { opacity: 0.35; }
+  100% { opacity: 0.9; }
+}
+
+/* Module switch: a short glitch-in with a clipped slice. */
+.module-enter {
+  animation: module-glitch 420ms steps(6) both;
+}
+@keyframes module-glitch {
+  0% { transform: translateX(-6px); clip-path: inset(0 0 40% 0); opacity: 0.2; }
+  25% { transform: translateX(5px); clip-path: inset(30% 0 10% 0); opacity: 0.7; }
+  50% { transform: translateX(-2px); clip-path: inset(60% 0 0 0); opacity: 0.9; }
+  75% { transform: translateX(1px); clip-path: inset(0 0 0 0); opacity: 1; }
+  100% { transform: none; clip-path: inset(0 0 0 0); opacity: 1; }
+}
+
+/* Heading glitch used on the boot card. */
+.glitch-text {
+  position: relative;
+}
+.glitch-text::before,
+.glitch-text::after {
+  content: attr(data-text);
+  position: absolute;
+  inset: 0;
+  opacity: 0.6;
+  pointer-events: none;
+}
+.glitch-text::before {
+  color: var(--color-alarm);
+  animation: glitch-a 2.8s steps(2) infinite;
+}
+.glitch-text::after {
+  color: var(--color-hud);
+  animation: glitch-b 2.8s steps(2) infinite;
+}
+@keyframes glitch-a {
+  0%, 92%, 100% { transform: none; clip-path: inset(0 0 100% 0); }
+  94% { transform: translateX(3px); clip-path: inset(10% 0 60% 0); }
+  96% { transform: translateX(-3px); clip-path: inset(50% 0 20% 0); }
+}
+@keyframes glitch-b {
+  0%, 90%, 100% { transform: none; clip-path: inset(0 0 100% 0); }
+  93% { transform: translateX(-2px); clip-path: inset(40% 0 30% 0); }
+  97% { transform: translateX(2px); clip-path: inset(70% 0 5% 0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-crt="on"] body::after,
+  html[data-flicker="on"] body::before {
+    animation: none;
+  }
+  html[data-flicker="on"] body::before {
+    display: none;
+  }
+  .module-enter,
+  .glitch-text::before,
+  .glitch-text::after {
+    animation: none;
+  }
+  .glitch-text::before,
+  .glitch-text::after {
+    display: none;
+  }
+}

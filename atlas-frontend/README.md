@@ -60,13 +60,13 @@ Use the same `API_TOKEN` on the lock screen. Keep it out of files you commit.
 - **Tools**: run the tools the server allows (needs the tools permission on the server).
 - **Settings**: provider, server status, permissions (read only here) and display options.
 
-Keys 1 to 8 jump to a module from the hub. Escape goes back to the hub. Arrow keys and Enter work in the menu without a camera.
+Keys 1 to 9 jump to a module from the hub (9 opens the command console). ` or Ctrl+K opens the console, ? shows the shortcut list. Escape goes back to the hub. Arrow keys and Enter work in the menu without a camera.
 
 ## Testing status
 
-Checked automatically: type check, lint, 42 unit and component tests (Vitest, jsdom), production build and single-file build.
+Checked automatically: type check, lint, 62 unit and component tests (Vitest, jsdom), production build and single-file build.
 
-Checked by hand: the menu, chat and gesture screens in demo mode, in a headless desktop browser. Not checked: a live Atlas Core server, phone and tablet widths.
+Checked by hand in a headless desktop browser in demo mode: boot sequence, hub, command console and chat at desktop width, and hub and console at phone width (390 px). Not checked: a live Atlas Core server, tablet width, the menu and gesture screens.
 
 Not tested yet: the camera and microphone in a real browser, MediaPipe hand tracking in a real browser, and a live language model. Treat those parts as unproven until someone runs them on a real machine.
 

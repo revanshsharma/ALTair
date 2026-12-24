@@ -1,6 +1,7 @@
 import { createContext, useContext } from 'react'
 import type { AtlasApi } from '../api/client'
 import type { Prefs } from '../lib/prefs'
+import type { ModuleId } from '../lib/modules'
 
 export interface AppState {
   api: AtlasApi
@@ -9,6 +10,7 @@ export interface AppState {
   prefs: Prefs
   setPrefs: (patch: Partial<Prefs>) => void
   endSession: () => void
+  navigate: (id: ModuleId | null) => void
   cue: (kind: 'select' | 'back') => void
 }
 

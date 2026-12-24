@@ -35,3 +35,9 @@ If you later copy a React Bits component into this project:
 ## Fonts and icons
 
 The favicon in `index.html` is a hand-drawn inline SVG, not a third-party icon.
+
+## Doom console upgrade (v2)
+
+Everything added in this upgrade is own code written for this project: the command console and its parser (`src/lib/console.ts`, `src/lib/consoleCommands.ts`), the matrix rain canvas (`src/components/MatrixRain.tsx`), the cursor reticle, the boot sequence, the typewriter, the telemetry ticker, the shortcuts overlay, and the activity counters (`src/lib/activity.ts`). The interface sound cues in `src/lib/sound.ts` were already in the project and are unchanged in this upgrade. The scanline, flicker and glitch effects are plain CSS in `src/index.css`.
+
+No React Bits code, no React Bits Pro code and no code copied from other projects is in this upgrade. No new packages were added. Fonts are unchanged (Cinzel and Share Tech Mono, SIL Open Font License 1.1). Any icons or artwork are inline SVG or CSS drawn for this project.

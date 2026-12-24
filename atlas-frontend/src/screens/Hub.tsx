@@ -40,7 +40,7 @@ export function Hub({ onOpen }: { onOpen: (id: ModuleId) => void }) {
           <DecryptText text="Select a module" duration={700} />
         </h1>
         <p className="text-sm text-muted">
-          Use the arrow keys and Enter, or click a tile. Press a number from 1 to 8 to jump straight to a module.
+          Use the arrow keys and Enter, or click a tile. Press a number from 1 to 9 to jump straight to a module. Press ` for the command console and ? for all shortcuts.
         </p>
       </section>
 

@@ -13,6 +13,9 @@ import {
 import { newId } from '../lib/session'
 import type { Settings } from '../api/types'
 import { ModuleFrame, DemoBanner, ErrorNote, Pill } from '../components/ui'
+import { Typewriter } from '../components/Typewriter'
+import { providerLabel } from '../lib/labels'
+import { announceActivity } from '../lib/activity'
 
 const MAX_MESSAGE = 8000
 
@@ -26,6 +29,8 @@ export function ChatScreen({ onBack }: { onBack: () => void }) {
   const [settings, setSettings] = useState<Settings | null>(null)
   const [provider, setProvider] = useState('')
   const [useMemory, setUseMemory] = useState(true)
+  const [freshId, setFreshId] = useState<string | null>(null)
+  const [actionNote, setActionNote] = useState('')
   const logRef = useRef<HTMLDivElement>(null)
 
   const active = conversations.find((c) => c.id === activeId) ?? null
@@ -117,25 +122,46 @@ export function ChatScreen({ onBack }: { onBack: () => void }) {
         provider: provider || null,
         use_memory: useMemory,
       })
+      const replyId = newId()
       appendMessages(convId, [
         {
-          id: newId(),
+          id: replyId,
           role: 'assistant',
           text: res.reply,
           at: new Date().toISOString(),
-          meta: isDemo ? 'Demo mode, canned reply' : `${res.provider} · ${res.model} · memory items used: ${res.memory_used}`,
+          meta: isDemo ? 'Demo mode, canned reply' : `${providerLabel(res.provider)} · ${res.model} · memory items used: ${res.memory_used}`,
         },
       ])
+      setFreshId(replyId)
       cue('select')
     } catch (err) {
       setError(errorText(err))
       appendMessages(convId, [{ id: newId(), role: 'system', text: 'No reply was received.', at: new Date().toISOString() }])
     } finally {
       setSending(false)
+      announceActivity(0)
     }
   }
 
   const providers = settings?.providers ?? []
+
+  const copyText = async (text: string) => {
+    try {
+      await navigator.clipboard.writeText(text)
+      setActionNote('Reply copied.')
+    } catch {
+      setActionNote('Copy was blocked by the browser. Select the text and copy it instead.')
+    }
+  }
+
+  const rememberText = async (text: string) => {
+    try {
+      await api.createMemory({ content: text.slice(0, 2000) })
+      setActionNote('Saved to memory.')
+    } catch (err) {
+      setActionNote(errorText(err))
+    }
+  }
 
   return (
     <ModuleFrame
@@ -185,10 +211,10 @@ export function ChatScreen({ onBack }: { onBack: () => void }) {
             <label className="flex flex-col gap-1 text-sm">
               <span className="text-brass">Provider</span>
               <select className="field" value={provider} onChange={(e) => setProvider(e.target.value)} disabled={isDemo}>
-                <option value="">Server default{settings ? ` (${settings.active_provider})` : ''}</option>
+                <option value="">Server default{settings ? ` (${providerLabel(settings.active_provider)})` : ''}</option>
                 {providers.map((p) => (
                   <option key={p.name} value={p.name}>
-                    {p.name}
+                    {providerLabel(p.name)}
                     {p.configured ? '' : ' (not configured)'}
                   </option>
                 ))}
@@ -225,11 +251,24 @@ export function ChatScreen({ onBack }: { onBack: () => void }) {
                 <p className="mb-1 text-[0.65rem] uppercase tracking-[0.15em] text-muted">
                   {m.role === 'user' ? 'You' : m.role === 'assistant' ? 'Atlas' : 'Note'}
                 </p>
-                <p className="whitespace-pre-wrap break-words">{m.text}</p>
+                <p className="whitespace-pre-wrap break-words">
+                  {m.role === 'assistant' && m.id === freshId ? <Typewriter text={m.text} /> : m.text}
+                </p>
                 {m.meta ? <p className="mt-1 text-xs text-muted">{m.meta}</p> : null}
+                {m.role === 'assistant' ? (
+                  <div className="mt-2 flex flex-wrap gap-2">
+                    <button type="button" className="btn btn-quiet px-2 py-1 text-xs" onClick={() => void copyText(m.text)}>
+                      Copy reply
+                    </button>
+                    <button type="button" className="btn btn-quiet px-2 py-1 text-xs" onClick={() => void rememberText(m.text)} disabled={isDemo}>
+                      Remember this
+                    </button>
+                  </div>
+                ) : null}
               </div>
             ))}
             {sending ? <p className="text-sm text-hud blink">Atlas is working...</p> : null}
+            {actionNote ? <p role="status" className="self-center text-xs text-hud">{actionNote}</p> : null}
           </div>
 
           {error ? <ErrorNote message={error} /> : null}

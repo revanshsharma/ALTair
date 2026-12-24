@@ -1,6 +1,8 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { useApp } from '../context/appContext'
 import { errorText } from '../lib/errors'
+import { providerLabel } from '../lib/labels'
+import { ACCENTS } from '../lib/prefs'
 import type { Health, Settings } from '../api/types'
 import { ModuleFrame, DemoBanner, ErrorNote, InfoNote, Pill } from '../components/ui'
 
@@ -74,7 +76,7 @@ export function SettingsScreen({ onBack }: { onBack: () => void }) {
                 <select className="field" value={provider} onChange={(e) => setProvider(e.target.value)} disabled={isDemo}>
                   {settings.providers.map((p) => (
                     <option key={p.name} value={p.name}>
-                      {p.name}
+                      {providerLabel(p.name)}
                       {p.configured ? '' : ' (not configured)'}
                     </option>
                   ))}
@@ -87,7 +89,7 @@ export function SettingsScreen({ onBack }: { onBack: () => void }) {
               <ul className="space-y-1 text-xs text-muted">
                 {settings.providers.map((p) => (
                   <li key={p.name}>
-                    <span className="text-ink">{p.name}</span>: {p.detail || p.kind}
+                    <span className="text-ink">{providerLabel(p.name)}</span>: {p.detail || p.kind}
                   </li>
                 ))}
               </ul>
@@ -156,11 +158,36 @@ export function SettingsScreen({ onBack }: { onBack: () => void }) {
               Plain (fewer effects, higher contrast)
             </label>
           </fieldset>
+          <fieldset className="flex flex-col gap-2 text-sm">
+            <legend className="mb-1 text-brass">Accent colour</legend>
+            {ACCENTS.map((a) => (
+              <label key={a} className="flex items-center gap-2">
+                <input type="radio" name="accent" checked={prefs.accent === a} onChange={() => setPrefs({ accent: a })} />
+                {a === 'green' ? 'Green (default)' : a === 'brass' ? 'Brass' : 'Crimson'}
+              </label>
+            ))}
+          </fieldset>
+          <label className="flex items-center gap-2 text-sm">
+            <input type="checkbox" checked={prefs.effects} onChange={(e) => setPrefs({ effects: e.target.checked })} />
+            Visual effects (particles, cursor ring, boot sequence)
+          </label>
+          <label className="flex items-center gap-2 text-sm">
+            <input type="checkbox" checked={prefs.rain} disabled={!prefs.effects} onChange={(e) => setPrefs({ rain: e.target.checked })} />
+            Code rain background (also the console command matrix)
+          </label>
+          <label className="flex items-center gap-2 text-sm">
+            <input type="checkbox" checked={prefs.crt} disabled={!prefs.effects} onChange={(e) => setPrefs({ crt: e.target.checked })} />
+            CRT scanlines
+          </label>
+          <label className="flex items-center gap-2 text-sm">
+            <input type="checkbox" checked={prefs.flicker} disabled={!prefs.effects || !prefs.crt} onChange={(e) => setPrefs({ flicker: e.target.checked })} />
+            Screen flicker
+          </label>
           <label className="flex items-center gap-2 text-sm">
             <input type="checkbox" checked={prefs.sound} onChange={(e) => setPrefs({ sound: e.target.checked })} />
-            Interface sounds
+            Interface sounds (off by default)
           </label>
-          <p className="text-xs text-muted">Motion follows your system setting for reduced motion.</p>
+          <p className="text-xs text-muted">Motion follows your system setting for reduced motion. When it is on, the heavy effects stay off whatever is ticked here.</p>
         </section>
 
         <section aria-labelledby="set-session" className="hud-frame flex flex-col gap-3 p-4">

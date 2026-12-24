@@ -3,6 +3,11 @@ import type { AtlasApi } from './api/client'
 import { AppContext, type AppState } from './context/appContext'
 import { AuroraBackdrop } from './components/AuroraBackdrop'
 import { ParticleField } from './components/ParticleField'
+import { MatrixRain } from './components/MatrixRain'
+import { Reticle } from './components/Reticle'
+import { BootSequence, bootAlreadySeen } from './components/BootSequence'
+import { ShortcutsOverlay } from './components/ShortcutsOverlay'
+import { ConsolePanel } from './components/Console'
 import { StatusBar } from './components/StatusBar'
 import { LockScreen } from './screens/LockScreen'
 import { Hub } from './screens/Hub'
@@ -15,22 +20,37 @@ import { AgentsScreen } from './screens/AgentsScreen'
 import { ToolsScreen } from './screens/ToolsScreen'
 import { SettingsScreen } from './screens/SettingsScreen'
 import { MODULES, moduleById, type ModuleId } from './lib/modules'
-import { DEFAULT_PREFS, loadPrefs, savePrefs, type Prefs } from './lib/prefs'
+import { loadPrefs, savePrefs, type Prefs } from './lib/prefs'
 import { forgetToken } from './lib/session'
 import { playCue } from './lib/sound'
+import { bump } from './lib/activity'
 
 interface Session {
   api: AtlasApi
   demoReason: string | null
 }
 
+function isEditable(target: EventTarget | null): boolean {
+  const el = target as HTMLElement | null
+  if (!el) return false
+  const tag = el.tagName
+  return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || el.isContentEditable
+}
+
 export default function App() {
   const [session, setSession] = useState<Session | null>(null)
   const [module, setModule] = useState<ModuleId | null>(null)
-  const [prefs, setPrefsState] = useState<Prefs>(() => loadPrefs() ?? DEFAULT_PREFS)
+  const [consoleOpen, setConsoleOpen] = useState(false)
+  const [helpOpen, setHelpOpen] = useState(false)
+  const [booting, setBooting] = useState(false)
+  const [prefs, setPrefsState] = useState<Prefs>(() => loadPrefs())
 
   useEffect(() => {
-    document.documentElement.dataset.theme = prefs.theme
+    const root = document.documentElement
+    root.dataset.theme = prefs.theme
+    root.dataset.accent = prefs.accent
+    root.dataset.crt = prefs.effects && prefs.crt ? 'on' : 'off'
+    root.dataset.flicker = prefs.effects && prefs.crt && prefs.flicker ? 'on' : 'off'
     savePrefs(prefs)
   }, [prefs])
 
@@ -41,29 +61,72 @@ export default function App() {
   const endSession = useCallback(() => {
     forgetToken()
     setModule(null)
+    setConsoleOpen(false)
+    setHelpOpen(false)
     setSession(null)
   }, [])
 
-  const back = useCallback(() => setModule(null), [])
+  const navigate = useCallback((id: ModuleId | null) => {
+    setConsoleOpen(false)
+    if (id) bump('modules')
+    setModule(id)
+  }, [])
 
   useEffect(() => {
-    if (!session) return
+    if (!session || booting) return
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === 'Escape' && module) {
-        setModule(null)
+      const editable = isEditable(event.target)
+      const ctrlK = (event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k'
+
+      if (ctrlK) {
+        event.preventDefault()
+        setHelpOpen(false)
+        if (module === 'console') {
+          setModule(null)
+          setConsoleOpen(true)
+        } else {
+          setConsoleOpen((open) => !open)
+        }
         return
       }
-      if (!module && /^[1-8]$/.test(event.key) && !event.altKey && !event.ctrlKey && !event.metaKey) {
+      if (event.key === 'Escape') {
+        if (helpOpen) setHelpOpen(false)
+        else if (consoleOpen) setConsoleOpen(false)
+        else if (module) setModule(null)
+        return
+      }
+      if (editable || event.altKey || event.ctrlKey || event.metaKey) return
+      if (event.key === '`') {
+        event.preventDefault()
+        setConsoleOpen((open) => !open)
+        return
+      }
+      if (event.key === '?') {
+        setHelpOpen((open) => !open)
+        return
+      }
+      if (!module && /^[1-9]$/.test(event.key)) {
         const target = MODULES[Number(event.key) - 1]
-        if (target) setModule(target.id)
+        if (target) navigate(target.id)
       }
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [session, module])
+  }, [session, booting, module, consoleOpen, helpOpen, navigate])
 
   if (!session) {
-    return <LockScreen onEnter={(api, demoReason) => setSession({ api, demoReason })} />
+    return (
+      <LockScreen
+        onEnter={(api, demoReason) => {
+          setSession({ api, demoReason })
+          setBooting(prefs.effects && !bootAlreadySeen())
+        }}
+      />
+    )
+  }
+
+  if (booting) {
+    return <BootSequence onDone={() => setBooting(false)} />
   }
 
   const ctx: AppState = {
@@ -73,6 +136,7 @@ export default function App() {
     prefs,
     setPrefs,
     endSession,
+    navigate,
     cue: (kind) => playCue(kind, prefs.sound),
   }
 
@@ -81,31 +145,35 @@ export default function App() {
   const renderModule = () => {
     switch (module) {
       case 'chat':
-        return <ChatScreen onBack={back} />
+        return <ChatScreen onBack={() => navigate(null)} />
       case 'voice':
-        return <VoiceScreen onBack={back} />
+        return <VoiceScreen onBack={() => navigate(null)} />
       case 'vision':
-        return <VisionScreen onBack={back} />
+        return <VisionScreen onBack={() => navigate(null)} />
       case 'gesture':
-        return <GestureScreen onBack={back} onOpen={setModule} />
+        return <GestureScreen onBack={() => navigate(null)} onOpen={navigate} />
       case 'memory':
-        return <MemoryScreen onBack={back} />
+        return <MemoryScreen onBack={() => navigate(null)} />
       case 'agents':
-        return <AgentsScreen onBack={back} />
+        return <AgentsScreen onBack={() => navigate(null)} />
       case 'tools':
-        return <ToolsScreen onBack={back} />
+        return <ToolsScreen onBack={() => navigate(null)} />
       case 'settings':
-        return <SettingsScreen onBack={back} />
+        return <SettingsScreen onBack={() => navigate(null)} />
+      case 'console':
+        return <ConsolePanel mode="module" />
       default:
-        return <Hub onOpen={setModule} />
+        return <Hub onOpen={navigate} />
     }
   }
 
   return (
     <AppContext.Provider value={ctx}>
       <div className="relative min-h-full">
-        <ParticleField />
-        <AuroraBackdrop />
+        {prefs.effects ? <ParticleField /> : null}
+        <MatrixRain active={prefs.effects && prefs.rain} />
+        {prefs.effects ? <AuroraBackdrop /> : null}
+        <Reticle active={prefs.effects} />
         <div className="relative z-10 flex min-h-screen flex-col">
           <a
             href="#main"
@@ -114,10 +182,16 @@ export default function App() {
             Skip to content
           </a>
           <StatusBar place={place} isDemo={ctx.isDemo} />
-          <main id="main" key={module ?? 'hub'} className="mx-auto flex w-full max-w-6xl flex-1 flex-col p-3 md:p-6">
+          <main id="main" key={module ?? 'hub'} className="module-enter mx-auto flex w-full max-w-6xl flex-1 flex-col p-3 md:p-6">
             {renderModule()}
           </main>
         </div>
+        {consoleOpen && module !== 'console' ? (
+          <div className="fixed inset-x-0 bottom-0 z-40 mx-auto w-full max-w-3xl p-2 md:p-4">
+            <ConsolePanel mode="overlay" onClose={() => setConsoleOpen(false)} />
+          </div>
+        ) : null}
+        {helpOpen ? <ShortcutsOverlay onClose={() => setHelpOpen(false)} /> : null}
       </div>
     </AppContext.Provider>
   )

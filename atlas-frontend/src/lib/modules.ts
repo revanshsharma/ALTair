@@ -1,4 +1,4 @@
-export type ModuleId = 'chat' | 'voice' | 'vision' | 'gesture' | 'memory' | 'agents' | 'tools' | 'settings'
+export type ModuleId = 'chat' | 'voice' | 'vision' | 'gesture' | 'memory' | 'agents' | 'tools' | 'settings' | 'console'
 
 export interface ModuleInfo {
   id: ModuleId
@@ -16,6 +16,7 @@ export const MODULES: readonly ModuleInfo[] = [
   { id: 'agents', label: 'Agents', hint: 'List and create named assistants.', glyph: '06' },
   { id: 'tools', label: 'Tools', hint: 'Run the tools the server allows and read the result.', glyph: '07' },
   { id: 'settings', label: 'Settings', hint: 'Provider, server health, permissions and display.', glyph: '08' },
+  { id: 'console', label: 'Console', hint: 'Type commands: open modules, chat, check status, change the look.', glyph: '09' },
 ]
 
 export function moduleById(id: ModuleId): ModuleInfo {
