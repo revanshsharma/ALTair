@@ -691,3 +691,43 @@ html[data-flicker="on"] body::before {
     opacity: 0;
   }
 }
+
+/* React Bits visual layer: fixed backgrounds, hub orbit, radar */
+.fx-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0.6;
+}
+.hub-orbit-images {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.85;
+}
+.hub-core-orb {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 36%;
+  aspect-ratio: 1 / 1;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+.hub-radar-canvas {
+  position: relative;
+  height: 150px;
+  overflow: hidden;
+  border-radius: 6px;
+}
+.hub-radar-canvas canvas {
+  width: 100% !important;
+  height: 100% !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .fx-layer,
+  .hub-orbit-images {
+    display: none;
+  }
+}

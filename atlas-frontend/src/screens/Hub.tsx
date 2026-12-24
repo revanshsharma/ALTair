@@ -17,8 +17,15 @@ import {
   type TelemetryRow,
 } from '../components/hub/HubPanels'
 import DecryptedText from '../components/reactbits/DecryptedText'
+import OrbitImages from '../components/reactbits/OrbitImages'
+import { HubRadar } from '../components/hub/HubRadar'
 
 // Share of the orbit radius the module nodes sit on (percent of the orbit box).
+// Decorative module glyphs for the Orbit Images layer. The module buttons stay the real controls.
+const ORBIT_IMAGES = MODULES.map(
+  (m) =>
+    `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><circle cx="32" cy="32" r="29" fill="#05080a" stroke="#7cffb2" stroke-width="2"/><text x="32" y="39" font-size="20" text-anchor="middle" fill="#d4b25e" font-family="monospace">${m.glyph}</text></svg>`)}`,
+)
 const RING_RADIUS = 44
 const LAUNCH_MS = 450
 const LOG_LINES = 6
@@ -44,6 +51,7 @@ export function Hub({ onOpen }: { onOpen: (id: ModuleId) => void }) {
   const reduce = useReducedMotion()
   const layout = useViewportLayout()
   const calm = Boolean(reduce) || !prefs.effects
+  const fxOn = !calm && !prefs.lowEffects
 
   const [selected, setSelected] = useState(0)
   const [launching, setLaunching] = useState(false)
@@ -211,7 +219,12 @@ export function Hub({ onOpen }: { onOpen: (id: ModuleId) => void }) {
 
   const orbit = (
     <div className="hub-orbit">
-      <HubCore level={level} />
+      <HubCore level={level} orb={fxOn} />
+      {fxOn ? (
+        <div className="hub-orbit-images" aria-hidden="true">
+          <OrbitImages images={ORBIT_IMAGES} altPrefix="Module" showPath={false} draggable={false} responsive width="100%" height="100%" />
+        </div>
+      ) : null}
       <div className="hub-ring" style={{ transform: `rotate(${rotation}deg)` }}>
         {MODULES.map((m, i) => {
           const p = ringPosition(i, MODULES.length)
@@ -263,6 +276,7 @@ export function Hub({ onOpen }: { onOpen: (id: ModuleId) => void }) {
         {layout === 'wide' ? (
           <div className="hub-side">
             <TelemetryPanel title="System" rows={systemRows} />
+<HubRadar enabled={fxOn} />
             {preview}
           </div>
         ) : null}
@@ -283,6 +297,7 @@ export function Hub({ onOpen }: { onOpen: (id: ModuleId) => void }) {
       {layout !== 'wide' ? (
         <div className="hub-panels-row">
           <TelemetryPanel title="System" rows={systemRows} />
+<HubRadar enabled={fxOn} />
           <TelemetryPanel title="Core" rows={coreRows} />
           <ActivityTicker lines={lines} />
         </div>

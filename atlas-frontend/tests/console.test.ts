@@ -132,10 +132,13 @@ describe('runCommand', () => {
     expect(setPrefs).toHaveBeenCalledWith(expect.objectContaining({ accent: 'crimson' }))
   })
 
-  it('toggles code rain for matrix', async () => {
-    const { value, setPrefs } = deps('live', { ...DEFAULT_PREFS, rain: false })
+  it('toggles the code rain background for matrix', async () => {
+    const { value, setPrefs } = deps('live', { ...DEFAULT_PREFS, background: 'off' })
     await runCommand({ kind: 'ok', name: 'matrix', args: [], rest: '' }, value)
-    expect(setPrefs).toHaveBeenCalledWith(expect.objectContaining({ rain: true }))
+    expect(setPrefs).toHaveBeenCalledWith(expect.objectContaining({ background: 'rain' }))
+    const again = deps('live', { ...DEFAULT_PREFS, background: 'rain' })
+    await runCommand({ kind: 'ok', name: 'matrix', args: [], rest: '' }, again.value)
+    expect(again.setPrefs).toHaveBeenCalledWith(expect.objectContaining({ background: 'off' }))
   })
 
   it('sends chat to the API in live mode without a mock label', async () => {

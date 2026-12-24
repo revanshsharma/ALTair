@@ -1,4 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react'
+import { BACKGROUND_LABELS, CURSOR_LABELS } from '../lib/visuals'
 import { useApp } from '../context/appContext'
 import { errorText } from '../lib/errors'
 import { providerLabel } from '../lib/labels'
@@ -173,12 +174,26 @@ export function SettingsScreen({ onBack }: { onBack: () => void }) {
           </label>
           <label className="flex items-center gap-2 text-sm">
             <input type="checkbox" checked={prefs.lowEffects} onChange={(e) => setPrefs({ lowEffects: e.target.checked })} />
-            Low effects (turns off the WebGL backgrounds and click sparks)
+            Low effects (turns off the WebGL backgrounds, custom cursors, radar and click sparks)
           </label>
-          <label className="flex items-center gap-2 text-sm">
-            <input type="checkbox" checked={prefs.rain} disabled={!prefs.effects} onChange={(e) => setPrefs({ rain: e.target.checked })} />
-            Code rain background (also the console command matrix)
-          </label>
+          <fieldset className="flex flex-col gap-2 text-sm">
+            <legend className="mb-1 text-brass">Custom cursor</legend>
+            {CURSOR_LABELS.map(([value, label]) => (
+              <label key={value} className="flex items-center gap-2">
+                <input type="radio" name="cursor" checked={prefs.cursorStyle === value} disabled={!prefs.effects} onChange={() => setPrefs({ cursorStyle: value })} />
+                {label}
+              </label>
+            ))}
+          </fieldset>
+          <fieldset className="flex flex-col gap-2 text-sm">
+            <legend className="mb-1 text-brass">Background</legend>
+            {BACKGROUND_LABELS.map(([value, label]) => (
+              <label key={value} className="flex items-center gap-2">
+                <input type="radio" name="background" checked={prefs.background === value} disabled={!prefs.effects} onChange={() => setPrefs({ background: value })} />
+                {label}
+              </label>
+            ))}
+          </fieldset>
           <label className="flex items-center gap-2 text-sm">
             <input type="checkbox" checked={prefs.crt} disabled={!prefs.effects} onChange={(e) => setPrefs({ crt: e.target.checked })} />
             CRT scanlines

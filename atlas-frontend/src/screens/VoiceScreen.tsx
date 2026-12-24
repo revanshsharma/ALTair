@@ -1,10 +1,25 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { Suspense, lazy, useEffect, useRef, useState, type FormEvent } from 'react'
 import { useApp } from '../context/appContext'
 import { errorText } from '../lib/errors'
 import { getRecognitionCtor, speakText, speechOutputAvailable, stopSpeaking, transcriptFrom, type RecognitionLike } from '../lib/speech'
 import { providerLabel } from '../lib/labels'
 import { useMicLevel } from '../lib/useMicLevel'
 import { ModuleFrame, DemoBanner, ErrorNote, InfoNote, HudFrame, Pill } from '../components/ui'
+import { EffectBoundary } from '../components/EffectBoundary'
+import { orbPhase } from '../lib/visuals'
+
+// The Signal Orb is loaded only on this screen. The plain orb below is the fallback.
+const SignalOrb = lazy(() => import('../components/reactbits/SignalOrb'))
+
+function OrbFallback({ listening }: { listening: boolean }) {
+  return (
+    <>
+      <span className={`absolute inset-0 rounded-full border border-hud/50 ${listening ? 'pulse-ring' : ''}`} />
+      <span className="mic-ring absolute inset-4 rounded-full border border-brass/50" />
+      <span className="display text-3xl text-brass">{listening ? 'REC' : 'MIC'}</span>
+    </>
+  )
+}
 
 const VOICE_SESSION = 'voice-hub'
 
@@ -119,9 +134,11 @@ export function VoiceScreen({ onBack }: { onBack: () => void }) {
       <div className="grid gap-4 md:grid-cols-2">
         <HudFrame className="flex flex-col items-center gap-4 p-5">
           <div ref={orbRef} className="relative flex h-36 w-36 items-center justify-center" aria-hidden="true">
-            <span className={`absolute inset-0 rounded-full border border-hud/50 ${listening ? 'pulse-ring' : ''}`} />
-            <span className="mic-ring absolute inset-4 rounded-full border border-brass/50" />
-            <span className="display text-3xl text-brass">{listening ? 'REC' : 'MIC'}</span>
+            <EffectBoundary fallback={<OrbFallback listening={listening} />}>
+              <Suspense fallback={<OrbFallback listening={listening} />}>
+                <SignalOrb state={orbPhase({ listening, busy, speaking: false })} size={144} color="#4d3f1c" highlight="#d4b25e" ariaLabel="" />
+              </Suspense>
+            </EffectBoundary>
           </div>
           <div className="flex flex-wrap justify-center gap-2">
             <Pill tone={supported ? 'hud' : 'muted'}>{supported ? 'Recognition ready' : 'Recognition unavailable'}</Pill>

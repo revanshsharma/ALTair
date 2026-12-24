@@ -5,8 +5,8 @@ import { AmbientBackdrop } from './components/AmbientBackdrop'
 import { BootSequence, bootAlreadySeen } from './components/BootSequence'
 import ClickSpark from './components/reactbits/ClickSpark'
 import { ParticleField } from './components/ParticleField'
-import { MatrixRain } from './components/MatrixRain'
-import { CustomCursor } from './components/CustomCursor'
+import { BackgroundHost } from './components/BackgroundHost'
+import { CursorHost } from './components/CursorHost'
 import { ShortcutsOverlay } from './components/ShortcutsOverlay'
 import { ConsolePanel } from './components/Console'
 import { StatusBar } from './components/StatusBar'
@@ -179,9 +179,9 @@ export default function App() {
     <AppContext.Provider value={ctx}>
       <div className="relative min-h-full">
         {prefs.effects ? <ParticleField /> : null}
-        <MatrixRain active={prefs.effects && prefs.rain} />
+        <BackgroundHost style={prefs.background} effects={prefs.effects} lowEffects={prefs.lowEffects} />
         <AmbientBackdrop effects={prefs.effects} lowEffects={prefs.lowEffects} />
-        <CustomCursor effects={prefs.effects} lowEffects={prefs.lowEffects} />
+        <CursorHost style={prefs.cursorStyle} effects={prefs.effects} lowEffects={prefs.lowEffects} />
         <ClickSpark
           className="z-10"
           disabled={!(sparkOk && prefs.effects && !prefs.lowEffects)}

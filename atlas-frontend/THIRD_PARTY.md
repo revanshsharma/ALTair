@@ -64,3 +64,25 @@ Added in this upgrade: the React Bits components listed above, the motion and gs
 ## Hub and cursor
 
 The command centre hub and the custom cursor are our own code. They add no new third-party dependencies.
+
+## React Bits visual layer (v5), free components
+
+Seven more free React Bits components are copied into `src/components/reactbits/`. Each file has a header naming its source and licence. Local changes are listed below. Pro components are not used.
+
+| Component | File | Source (github.com/DavidHDev/react-bits) | Licence | Dependency | Used for |
+| --- | --- | --- | --- | --- | --- |
+| Orbit Images | `reactbits/OrbitImages.tsx` | `src/content/Animations/OrbitImages` | MIT + Commons Clause | none (React and DOM) | Decorative orbit of module glyphs over the hub core |
+| Signal Orb | `reactbits/SignalOrb.tsx` | `src/content/Animations/SignalOrb` | MIT + Commons Clause | none (WebGL2 shader) | Voice orb and hub core |
+| Blob Cursor | `reactbits/BlobCursor.tsx` | `src/content/Animations/BlobCursor` | MIT + Commons Clause | `three` and `@types/three` (added to package.json) | Chrome Blob cursor, desktop fine pointer only |
+| Splash Cursor | `reactbits/SplashCursor.tsx` | `src/content/Animations/SplashCursor` | MIT + Commons Clause | none (WebGL2) | Ink Splash cursor, desktop fine pointer only |
+| Radar | `reactbits/Radar.tsx` | `src/content/Animations/Radar` | MIT + Commons Clause | none (WebGL2) | Radar HUD panel on the hub |
+| Grid Scan | `reactbits/GridScan.tsx` | `src/content/Backgrounds/GridScan` | MIT + Commons Clause | none (WebGL2) | Background theme |
+| Neon Glyphs | `reactbits/NeonGlyphs.tsx` | `src/content/Backgrounds/NeonGlyphs` | MIT + Commons Clause | none (WebGL2) | Background theme |
+
+Registry entries used: `<Name>-TS-TW` from reactbits.dev. Dome Gallery was not added: it needs `@use-gesture/react` and is built for photo galleries, so it was skipped.
+
+Local changes: the components are imported with `React.lazy` so each WebGL component loads only when its setting is chosen. Each is wrapped in an error boundary that falls back to the existing reticle, code rain or plain CSS orb. The Signal Orb colours are set to the hub's green and the voice screen's brass. Orbit Images is used as a decorative layer only; the module buttons remain the controls.
+
+Licence key terms (see the React Bits section above for the full quotes): the components may be used "as part of an application, website, or product", and "You may use this Software, including for any commercial purpose, so long as you do not sell, sublicense, or redistribute the components themselves-whether alone, in a bundle, or as a ported version." The licence is provided "AS IS".
+
+New own files for this upgrade: `src/lib/visuals.ts` (cursor and background choice rules, orb state), `src/lib/useMedia.ts` (media query and tab visibility hooks), `src/components/CursorHost.tsx`, `src/components/BackgroundHost.tsx`, `src/components/hub/HubRadar.tsx`, and `tests/visuals.test.ts`.

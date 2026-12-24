@@ -178,8 +178,8 @@ export async function runCommand(parsed: ParsedCommand, deps: ConsoleDeps): Prom
       }
 
       case 'matrix': {
-        const on = !prefs.rain
-        setPrefs({ rain: on })
+        const on = prefs.background !== 'rain'
+        setPrefs({ background: on ? 'rain' : 'off' })
         return { lines: [{ kind: 'ok', text: `Code rain ${on ? 'on' : 'off'}.` }] }
       }
 

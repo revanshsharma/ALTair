@@ -1,3 +1,9 @@
+import { lazy, Suspense } from 'react'
+import { EffectBoundary } from '../EffectBoundary'
+import { useDocumentHidden } from '../../lib/useMedia'
+
+const SignalOrb = lazy(() => import('../reactbits/SignalOrb'))
+
 // The central reactor of the command-centre hub. Pure SVG: rotating rings, scanning arcs and a core
 // that swells with API and voice activity. Needs no WebGL, so it works everywhere.
 
@@ -17,7 +23,7 @@ function arc(r: number, startDeg: number, endDeg: number): string {
   return `M ${x1.toFixed(2)} ${y1.toFixed(2)} A ${r} ${r} 0 ${large} 1 ${x2.toFixed(2)} ${y2.toFixed(2)}`
 }
 
-export function HubCore({ level }: { level: number }) {
+function HubCoreRings({ level }: { level: number }) {
   const clamped = Math.min(1, Math.max(0, level))
   const pulse = 1 + clamped * 0.45
 
@@ -54,5 +60,24 @@ export function HubCore({ level }: { level: number }) {
       />
       <circle r="7" fill="#e2efe8" />
     </svg>
+  )
+}
+
+// The rings always show. When effects are on, the Signal Orb sits over the reactor.
+export function HubCore({ level, orb = false }: { level: number; orb?: boolean }) {
+  const hidden = useDocumentHidden()
+  return (
+    <>
+      <HubCoreRings level={level} />
+      {orb ? (
+        <div className="hub-core-orb" aria-hidden="true">
+          <EffectBoundary fallback={null}>
+            <Suspense fallback={null}>
+              <SignalOrb state={level > 0 ? 'thinking' : 'idle'} level={level} paused={hidden} color="#0d4d33" highlight="#7cffb2" ariaLabel="" />
+            </Suspense>
+          </EffectBoundary>
+        </div>
+      ) : null}
+    </>
   )
 }
