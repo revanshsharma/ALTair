@@ -222,6 +222,20 @@
   animation: pulse-ring 2.4s ease-out infinite;
 }
 
+/* Voice orb ring grows with the microphone level (set on the orb as --mic-level, 0 to 1). */
+.mic-ring {
+  transform: scale(calc(1 + var(--mic-level, 0) * 0.45));
+  box-shadow: 0 0 calc(var(--mic-level, 0) * 28px) rgb(124 255 178 / calc(var(--mic-level, 0) * 0.8));
+  transition: transform 90ms linear, box-shadow 90ms linear;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mic-ring {
+    transform: none;
+    box-shadow: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

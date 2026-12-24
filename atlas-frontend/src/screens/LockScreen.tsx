@@ -5,10 +5,11 @@ import { createDemoApi } from '../api/demo'
 import { DEFAULT_API_URL } from '../config'
 import { errorText } from '../lib/errors'
 import { normaliseAddress, readSavedAddress, readSavedToken, saveAddress, saveToken } from '../lib/session'
-import { AuroraBackdrop } from '../components/AuroraBackdrop'
-import { DecryptText } from '../components/DecryptText'
+import { AmbientBackdrop } from '../components/AmbientBackdrop'
+import DecryptedText from '../components/reactbits/DecryptedText'
 import { Emblem } from '../components/Emblem'
 import { ErrorNote, HudFrame, InfoNote } from '../components/ui'
+import { loadPrefs } from '../lib/prefs'
 
 const BOOT_LINES = [
   'Initialising interface',
@@ -21,6 +22,7 @@ const BOOT_STEP_MS = 420
 
 export function LockScreen({ onEnter }: { onEnter: (api: AtlasApi, demoReason: string | null) => void }) {
   const reduce = useReducedMotion()
+  const [prefs] = useState(() => loadPrefs())
   const [bootIndex, setBootIndex] = useState(reduce ? BOOT_LINES.length : 0)
   const [address, setAddress] = useState(() => readSavedAddress() ?? DEFAULT_API_URL)
   const [token, setToken] = useState('')
@@ -94,13 +96,17 @@ export function LockScreen({ onEnter }: { onEnter: (api: AtlasApi, demoReason: s
 
   return (
     <main className="relative flex min-h-full flex-col items-center justify-center overflow-hidden px-4 py-8">
-      <AuroraBackdrop />
+      <AmbientBackdrop effects={prefs.effects} lowEffects={prefs.lowEffects} />
       <div className="relative z-10 flex w-full max-w-xl flex-col items-center gap-6">
         <Emblem size={104} />
         <div className="text-center">
           <h1 className="display glow-text text-3xl text-brass md:text-4xl">ATLAS</h1>
           <p className="display mt-1 text-lg text-hud">
-            <DecryptText text="DOOM PROTOCOL" duration={1100} />
+            {reduce || !prefs.effects ? (
+              'DOOM PROTOCOL'
+            ) : (
+              <DecryptedText text="DOOM PROTOCOL" animateOn="view" speed={45} maxIterations={14} sequential className="text-hud" encryptedClassName="text-hud/60" />
+            )}
           </p>
         </div>
 

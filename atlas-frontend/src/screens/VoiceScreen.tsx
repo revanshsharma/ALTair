@@ -2,6 +2,8 @@ import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { useApp } from '../context/appContext'
 import { errorText } from '../lib/errors'
 import { getRecognitionCtor, speakText, speechOutputAvailable, stopSpeaking, transcriptFrom, type RecognitionLike } from '../lib/speech'
+import { providerLabel } from '../lib/labels'
+import { useMicLevel } from '../lib/useMicLevel'
 import { ModuleFrame, DemoBanner, ErrorNote, InfoNote, HudFrame, Pill } from '../components/ui'
 
 const VOICE_SESSION = 'voice-hub'
@@ -20,6 +22,8 @@ export function VoiceScreen({ onBack }: { onBack: () => void }) {
   const [error, setError] = useState<string | null>(null)
   const [speakReply, setSpeakReply] = useState(true)
   const recogRef = useRef<RecognitionLike | null>(null)
+  const orbRef = useRef<HTMLDivElement>(null)
+  useMicLevel(listening, orbRef)
 
   useEffect(() => {
     return () => {
@@ -37,7 +41,7 @@ export function VoiceScreen({ onBack }: { onBack: () => void }) {
     try {
       const res = await api.voice(clean, VOICE_SESSION, speakReply && speechOut)
       setReply(res.reply)
-      setReplyMeta(isDemo ? 'Demo mode, canned reply' : `${res.provider} · ${res.model}`)
+      setReplyMeta(isDemo ? 'Demo mode, canned reply' : `${providerLabel(res.provider)} · ${res.model}`)
       if (speakReply && speechOut) speakText(res.reply)
       cue('select')
     } catch (err) {
@@ -114,9 +118,9 @@ export function VoiceScreen({ onBack }: { onBack: () => void }) {
 
       <div className="grid gap-4 md:grid-cols-2">
         <HudFrame className="flex flex-col items-center gap-4 p-5">
-          <div className="relative flex h-36 w-36 items-center justify-center" aria-hidden="true">
+          <div ref={orbRef} className="relative flex h-36 w-36 items-center justify-center" aria-hidden="true">
             <span className={`absolute inset-0 rounded-full border border-hud/50 ${listening ? 'pulse-ring' : ''}`} />
-            <span className="absolute inset-4 rounded-full border border-brass/50" />
+            <span className="mic-ring absolute inset-4 rounded-full border border-brass/50" />
             <span className="display text-3xl text-brass">{listening ? 'REC' : 'MIC'}</span>
           </div>
           <div className="flex flex-wrap justify-center gap-2">

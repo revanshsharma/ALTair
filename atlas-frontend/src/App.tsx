@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useState } from 'react'
 import type { AtlasApi } from './api/client'
 import { AppContext, type AppState } from './context/appContext'
-import { AuroraBackdrop } from './components/AuroraBackdrop'
+import { AmbientBackdrop } from './components/AmbientBackdrop'
+import { BootSequence, bootAlreadySeen } from './components/BootSequence'
+import ClickSpark from './components/reactbits/ClickSpark'
 import { ParticleField } from './components/ParticleField'
 import { MatrixRain } from './components/MatrixRain'
 import { Reticle } from './components/Reticle'
-import { BootSequence, bootAlreadySeen } from './components/BootSequence'
 import { ShortcutsOverlay } from './components/ShortcutsOverlay'
 import { ConsolePanel } from './components/Console'
 import { StatusBar } from './components/StatusBar'
@@ -24,6 +25,7 @@ import { loadPrefs, savePrefs, type Prefs } from './lib/prefs'
 import { forgetToken } from './lib/session'
 import { playCue } from './lib/sound'
 import { bump } from './lib/activity'
+import { hasFinePointer, prefersReducedMotion, webglAvailable } from './lib/fx'
 
 interface Session {
   api: AtlasApi
@@ -44,6 +46,8 @@ export default function App() {
   const [helpOpen, setHelpOpen] = useState(false)
   const [booting, setBooting] = useState(false)
   const [prefs, setPrefsState] = useState<Prefs>(() => loadPrefs())
+  const [canWebgl] = useState(() => webglAvailable())
+  const [sparkOk] = useState(() => hasFinePointer() && !prefersReducedMotion())
 
   useEffect(() => {
     const root = document.documentElement
@@ -126,7 +130,7 @@ export default function App() {
   }
 
   if (booting) {
-    return <BootSequence onDone={() => setBooting(false)} />
+    return <BootSequence onDone={() => setBooting(false)} ambient={prefs.effects && !prefs.lowEffects && canWebgl && !prefersReducedMotion()} />
   }
 
   const ctx: AppState = {
@@ -172,9 +176,18 @@ export default function App() {
       <div className="relative min-h-full">
         {prefs.effects ? <ParticleField /> : null}
         <MatrixRain active={prefs.effects && prefs.rain} />
-        {prefs.effects ? <AuroraBackdrop /> : null}
+        <AmbientBackdrop effects={prefs.effects} lowEffects={prefs.lowEffects} />
         <Reticle active={prefs.effects} />
-        <div className="relative z-10 flex min-h-screen flex-col">
+        <ClickSpark
+          className="z-10"
+          disabled={!(sparkOk && prefs.effects && !prefs.lowEffects)}
+          sparkColor="#7cffb2"
+          sparkSize={9}
+          sparkRadius={22}
+          sparkCount={8}
+          duration={420}
+        >
+        <div className="flex min-h-screen flex-col">
           <a
             href="#main"
             className="sr-only focus:not-sr-only focus:absolute focus:left-3 focus:top-3 focus:z-50 focus:bg-void focus:p-2 focus:text-hud"
@@ -186,6 +199,7 @@ export default function App() {
             {renderModule()}
           </main>
         </div>
+        </ClickSpark>
         {consoleOpen && module !== 'console' ? (
           <div className="fixed inset-x-0 bottom-0 z-40 mx-auto w-full max-w-3xl p-2 md:p-4">
             <ConsolePanel mode="overlay" onClose={() => setConsoleOpen(false)} />

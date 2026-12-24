@@ -11,6 +11,8 @@ export interface Prefs {
   rain: boolean
   crt: boolean
   flicker: boolean
+  // Turns the WebGL backgrounds off and keeps the plain CSS ones.
+  lowEffects: boolean
 }
 
 const KEY = 'atlas.prefs.v1'
@@ -25,6 +27,7 @@ export const DEFAULT_PREFS: Prefs = {
   rain: false,
   crt: true,
   flicker: false,
+  lowEffects: false,
 }
 
 function bool(value: unknown, fallback: boolean): boolean {
@@ -46,6 +49,7 @@ export function loadPrefs(): Prefs {
       rain: bool(c.rain, DEFAULT_PREFS.rain),
       crt: bool(c.crt, DEFAULT_PREFS.crt),
       flicker: bool(c.flicker, DEFAULT_PREFS.flicker),
+      lowEffects: bool(c.lowEffects, DEFAULT_PREFS.lowEffects),
     }
   } catch {
     return DEFAULT_PREFS

@@ -13,14 +13,16 @@ import {
 import { newId } from '../lib/session'
 import type { Settings } from '../api/types'
 import { ModuleFrame, DemoBanner, ErrorNote, Pill } from '../components/ui'
-import { Typewriter } from '../components/Typewriter'
+import TextType from '../components/reactbits/TextType'
+import { useReducedMotion } from 'framer-motion'
 import { providerLabel } from '../lib/labels'
 import { announceActivity } from '../lib/activity'
 
 const MAX_MESSAGE = 8000
 
 export function ChatScreen({ onBack }: { onBack: () => void }) {
-  const { api, isDemo, demoReason, cue } = useApp()
+  const { api, isDemo, demoReason, cue, prefs } = useApp()
+  const reduce = useReducedMotion()
   const [conversations, setConversations] = useState<Conversation[]>(() => loadConversations())
   const [activeId, setActiveId] = useState<string | null>(() => loadConversations()[0]?.id ?? null)
   const [input, setInput] = useState('')
@@ -252,7 +254,11 @@ export function ChatScreen({ onBack }: { onBack: () => void }) {
                   {m.role === 'user' ? 'You' : m.role === 'assistant' ? 'Atlas' : 'Note'}
                 </p>
                 <p className="whitespace-pre-wrap break-words">
-                  {m.role === 'assistant' && m.id === freshId ? <Typewriter text={m.text} /> : m.text}
+                  {m.role === 'assistant' && m.id === freshId && prefs.effects && !reduce ? (
+                    <TextType as="span" text={m.text} typingSpeed={14} showCursor cursorCharacter="_" loop={false} />
+                  ) : (
+                    m.text
+                  )}
                 </p>
                 {m.meta ? <p className="mt-1 text-xs text-muted">{m.meta}</p> : null}
                 {m.role === 'assistant' ? (

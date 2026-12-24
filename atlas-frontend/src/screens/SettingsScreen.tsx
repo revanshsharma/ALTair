@@ -172,6 +172,10 @@ export function SettingsScreen({ onBack }: { onBack: () => void }) {
             Visual effects (particles, cursor ring, boot sequence)
           </label>
           <label className="flex items-center gap-2 text-sm">
+            <input type="checkbox" checked={prefs.lowEffects} onChange={(e) => setPrefs({ lowEffects: e.target.checked })} />
+            Low effects (turns off the WebGL backgrounds and click sparks)
+          </label>
+          <label className="flex items-center gap-2 text-sm">
             <input type="checkbox" checked={prefs.rain} disabled={!prefs.effects} onChange={(e) => setPrefs({ rain: e.target.checked })} />
             Code rain background (also the console command matrix)
           </label>

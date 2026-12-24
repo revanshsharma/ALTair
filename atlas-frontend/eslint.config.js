@@ -5,7 +5,8 @@ import reactRefresh from 'eslint-plugin-react-refresh'
 import tseslint from 'typescript-eslint'
 
 export default tseslint.config(
-  { ignores: ['dist', 'dist-single', 'node_modules'] },
+  // src/components/reactbits holds copied third-party React Bits code, kept close to its source.
+  { ignores: ['dist', 'dist-single', 'node_modules', 'src/components/reactbits/**'] },
   {
     extends: [js.configs.recommended, ...tseslint.configs.recommended],
     files: ['**/*.{ts,tsx}'],

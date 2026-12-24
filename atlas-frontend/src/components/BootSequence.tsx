@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
+import { EffectBoundary } from './EffectBoundary'
+import FaultyTerminal from './reactbits/FaultyTerminal'
 
 // Boot sequence shown once per tab after the member signs in. Typed log lines, then the
 // DOOM PROTOCOL access-granted card. Any key, click or the Skip button ends it at once.
@@ -21,7 +23,8 @@ export function bootAlreadySeen(): boolean {
   }
 }
 
-export function BootSequence({ onDone }: { onDone: () => void }) {
+
+export function BootSequence({ onDone, ambient = false }: { onDone: () => void; ambient?: boolean }) {
   const [shown, setShown] = useState<number>(0)
   const [granted, setGranted] = useState(false)
   const doneRef = useRef(onDone)
@@ -71,7 +74,26 @@ export function BootSequence({ onDone }: { onDone: () => void }) {
 
   return (
     <div role="dialog" aria-modal="true" aria-label="Boot sequence" onClick={skip} className="fixed inset-0 z-[70] flex flex-col items-center justify-center bg-void p-6">
-      <div className="w-full max-w-xl font-hud text-sm leading-relaxed text-hud">
+      {ambient ? (
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 opacity-35">
+          <EffectBoundary fallback={null}>
+            <FaultyTerminal
+              className="h-full w-full"
+              scale={1.4}
+              digitSize={1.2}
+              timeScale={0.6}
+              scanlineIntensity={0.4}
+              glitchAmount={0.6}
+              noiseAmp={0.8}
+              tint="#3fae8a"
+              brightness={0.7}
+              mouseReact={false}
+              pageLoadAnimation={false}
+            />
+          </EffectBoundary>
+        </div>
+      ) : null}
+      <div className="relative z-10 w-full max-w-xl font-hud text-sm leading-relaxed text-hud">
         {LINES.slice(0, shown).map((line) => (
           <p key={line}>
             <span className="text-muted">[ok]</span> {line}
@@ -90,7 +112,7 @@ export function BootSequence({ onDone }: { onDone: () => void }) {
           e.stopPropagation()
           skip()
         }}
-        className="btn btn-quiet mt-8"
+        className="btn btn-quiet relative z-10 mt-8"
         autoFocus
       >
         Skip

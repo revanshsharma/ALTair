@@ -13,6 +13,7 @@ import {
   type HandGesture,
 } from '../lib/gestures'
 import { stepFocus } from '../lib/menuNav'
+import { HAND_BONES, toCanvasPoints } from '../lib/fx'
 import { ModuleFrame, DemoBanner, ErrorNote, InfoNote, Pill } from '../components/ui'
 
 // Gestures steer the menu. Each gesture triggers once when it is held steady, so show it again to repeat.
@@ -29,6 +30,42 @@ const ACTION_TEXT: Record<GestureAction, string> = {
 
 const RAIL = MODULES.filter((m) => m.id !== 'gesture')
 
+// Draws the 21 hand landmarks over the camera image. The video is mirrored, so the overlay is too.
+function drawLandmarks(
+  canvas: HTMLCanvasElement | null,
+  video: HTMLVideoElement,
+  landmarks: ReadonlyArray<{ x: number; y: number }> | null,
+): void {
+  if (!canvas) return
+  const w = video.videoWidth
+  const h = video.videoHeight
+  if (!w || !h) return
+  if (canvas.width !== w) canvas.width = w
+  if (canvas.height !== h) canvas.height = h
+  const ctx = canvas.getContext('2d')
+  if (!ctx) return
+  ctx.clearRect(0, 0, w, h)
+  if (!landmarks || landmarks.length < 21) return
+  const pts = toCanvasPoints(landmarks, w, h, true)
+  ctx.strokeStyle = '#7cffb2'
+  ctx.lineWidth = Math.max(2, w / 160)
+  ctx.beginPath()
+  for (const [a, b] of HAND_BONES) {
+    const p = pts[a]
+    const q = pts[b]
+    if (!p || !q) continue
+    ctx.moveTo(p.x, p.y)
+    ctx.lineTo(q.x, q.y)
+  }
+  ctx.stroke()
+  ctx.fillStyle = '#d4b25e'
+  for (const p of pts) {
+    ctx.beginPath()
+    ctx.arc(p.x, p.y, Math.max(2, w / 120), 0, Math.PI * 2)
+    ctx.fill()
+  }
+}
+
 export function GestureScreen({ onBack, onOpen }: { onBack: () => void; onOpen: (id: ModuleId) => void }) {
   const { api, isDemo, demoReason, cue } = useApp()
   const videoRef = useRef<HTMLVideoElement>(null)
@@ -40,6 +77,7 @@ export function GestureScreen({ onBack, onOpen }: { onBack: () => void; onOpen: 
   const lastSentRef = useRef(0)
   const focusRef = useRef(0)
   const handleRef = useRef<(g: HandGesture, confidence: number) => void>(() => undefined)
+  const overlayRef = useRef<HTMLCanvasElement>(null)
 
   const [running, setRunning] = useState(false)
   const [loading, setLoading] = useState(false)
@@ -103,6 +141,7 @@ export function GestureScreen({ onBack, onOpen }: { onBack: () => void; onOpen: 
         return
       }
       const frame = tracker.detect(video, performance.now())
+      drawLandmarks(overlayRef.current, video, frame ? frame.landmarks : null)
       const reading = frame ? classifyGesture(frame.landmarks, frame.score) : { gesture: 'none' as HandGesture, confidence: 0 }
       const stable = stabRef.current.push(reading.gesture)
       setLive((prev) =>
@@ -187,7 +226,10 @@ export function GestureScreen({ onBack, onOpen }: { onBack: () => void; onOpen: 
         <div className="flex min-w-0 flex-col gap-3">
           <div className="hud-frame relative flex aspect-video min-h-[14rem] items-center justify-center overflow-hidden bg-void">
             {running ? (
-              <video ref={videoRef} className="h-full w-full scale-x-[-1] object-cover" muted playsInline aria-label="Hand camera feed" />
+              <>
+                <video ref={videoRef} className="h-full w-full scale-x-[-1] object-cover" muted playsInline aria-label="Hand camera feed" />
+                <canvas ref={overlayRef} aria-hidden="true" className="pointer-events-none absolute inset-0 h-full w-full object-cover" />
+              </>
             ) : (
               <p className="px-4 text-center text-sm text-muted">{loading ? 'Loading...' : 'Camera is off.'}</p>
             )}

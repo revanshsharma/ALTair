@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { useReducedMotion } from 'framer-motion'
 import { useApp } from '../context/appContext'
 import { errorText } from '../lib/errors'
 import { MODULES, type ModuleId } from '../lib/modules'
@@ -6,10 +7,11 @@ import { useMediaColumns } from '../lib/useMediaColumns'
 import type { Health } from '../api/types'
 import { Dock } from '../components/Dock'
 import { DemoBanner, ErrorNote, HudFrame } from '../components/ui'
-import { DecryptText } from '../components/DecryptText'
+import DecryptedText from '../components/reactbits/DecryptedText'
 
 export function Hub({ onOpen }: { onOpen: (id: ModuleId) => void }) {
-  const { api, isDemo, demoReason } = useApp()
+  const { api, isDemo, demoReason, prefs } = useApp()
+  const reduce = useReducedMotion()
   const columns = useMediaColumns()
   const [health, setHealth] = useState<Health | null>(null)
   const [healthError, setHealthError] = useState<string | null>(null)
@@ -37,7 +39,11 @@ export function Hub({ onOpen }: { onOpen: (id: ModuleId) => void }) {
 
       <section aria-labelledby="hub-title" className="flex flex-col gap-2">
         <h1 id="hub-title" className="display glow-text text-2xl text-brass md:text-3xl">
-          <DecryptText text="Select a module" duration={700} />
+          {reduce || !prefs.effects ? (
+            'Select a module'
+          ) : (
+            <DecryptedText text="Select a module" animateOn="view" speed={35} maxIterations={10} sequential />
+          )}
         </h1>
         <p className="text-sm text-muted">
           Use the arrow keys and Enter, or click a tile. Press a number from 1 to 9 to jump straight to a module. Press ` for the command console and ? for all shortcuts.
